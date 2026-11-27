@@ -258,5 +258,17 @@
   {
     "source": "/home/larryck/dotfiles/.wezterm.lua",
     "target": ".wezterm.lua"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/doom/config.el",
+    "target": ".config/doom/config.el"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/doom/init.el",
+    "target": ".config/doom/init.el"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/doom/packages.el",
+    "target": ".config/doom/packages.el"
   }
 ]
