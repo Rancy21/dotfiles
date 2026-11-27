@@ -254,5 +254,9 @@
   {
     "source": "/home/larryck/dotfiles/.config/zed/keymap.json",
     "target": ".config/zed/keymap.json"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.wezterm.lua",
+    "target": ".wezterm.lua"
   }
 ]
