@@ -10,12 +10,6 @@ do
 	vim.g.mapleader = " " -- set <Space> as the leader key
 	vim.o.winborder = "rounded"
 
-	-- indentation
-	vim.opt.expandtab = true -- use spaces instead of tab characters
-	vim.opt.tabstop = 4 -- display width of a tab char
-	vim.opt.softtabstop = 2 -- how many spaces a <Tab> inserts in insert mode
-	vim.opt.shiftwidth = 2 -- how many columns >> and autoindent use
-
 	-- Sync clipboard between Os and Neovim
 	vim.schedule(function()
 		vim.o.clipboard = "unnamedplus"

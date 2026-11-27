@@ -50,7 +50,6 @@ return {
 							"--type",
 							"f",
 							"--hidden",
-							"--no-ignore",
 							"--follow",
 							"--strip-cwd-prefix",
 						},

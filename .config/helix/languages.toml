@@ -40,6 +40,7 @@ args = ["--fallback-style=Google", "--clang-tidy"]
 name = "typescript"
 auto-format = true
 formatter = { command = "prettier", args = ["--parser", "typescript"] }
+language-servers = ['typescript-language-server']
 
 [[language]]
 name = "tsx"
@@ -112,3 +113,10 @@ formatter = { command = "prettier", args = ["--parser", "yaml"] }
 name = "zig"
 auto-format = true
 formatter = { command = "zig", args = ["fmt", "--stdin"] }
+
+# Slint
+# ================================================
+[[language]]
+name = "slint"
+auto-format = true
+formatter = { command = "slint-lsp", args = ["format", "/dev/stdin"] }

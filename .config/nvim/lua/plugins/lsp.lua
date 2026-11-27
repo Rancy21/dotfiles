@@ -53,9 +53,14 @@ return {
 				-- Enable more servers by uncommenting/adding entries, e.g.:
 				-- pyright = {},
 				clangd = {},
-				-- gopls = {},
+				gopls = {},
 				-- ts_ls = {},
 				-- rust_analyzer = {},
+				ty = {},
+				vtsls = {},
+				html = { filetypes = { "html" } },
+				cssls = {},
+				emmet_language_server = {},
 			}
 
 			-- [[ Mason setup ]]
@@ -70,6 +75,11 @@ return {
 			vim.list_extend(ensure_installed, {
 				-- add other tools here, e.g. "prettier", "ruff", ...
 				"clang-format",
+				"ruff",
+				"goimports",
+				"gofumpt",
+				"prettierd",
+				"emmet_language_server",
 			})
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 

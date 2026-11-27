@@ -39,7 +39,15 @@ return {
 				-- <c-k>: Toggle signature help
 				--
 				-- See `:help blink-cmp-config-keymap` for defining your own keymap
-				keymap = { preset = "super-tab" },
+				keymap = {
+					preset = "none",
+					["<Tab>"] = { "select_next", "fallback" },
+					["<S-Tab>"] = { "select_prev", "fallback" },
+					["<Enter>"] = { "accept", "fallback" },
+					["<C-e>"] = { "cancel", "fallback" },
+					["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+					["<C-k>"] = { "show_signature", "hide_signature", "fallback" },
+				},
 
 				appearance = {
 					-- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
@@ -51,6 +59,7 @@ return {
 					-- By default, you may press `<c-space>` to show the documentation.
 					-- Optionally, set `auto_show = true` to show the documentation after a delay.
 					documentation = { auto_show = false, auto_show_delay_ms = 500 },
+					list = { selection = { preselect = false } },
 				},
 
 				sources = {
