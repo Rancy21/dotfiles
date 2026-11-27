@@ -1,0 +1,109 @@
+# Remapping the `<>` Key (ISO 102nd Key) to Left Shift on Fedora
+
+Applies to: **Lenovo V14 G3 IAP** (and other ISO-layout laptops) running Fedora Linux
+(GNOME on Wayland or X11).
+
+## Background
+
+The key directly to the left of the **left Shift** key is the ISO "102nd key"
+(kernel keycode **56**, also known as `102nd` or `ISO_Left_Bar`). On many layouts
+it types `<` and `>`, but it sits so close to Shift that it gets pressed by
+accident.
+
+This guide remaps it so it acts as a **second Left Shift**.
+
+## Steps
+
+### 1. Create the hwdb rule file
+
+Open a terminal and run:
+
+    sudo tee /etc/udev/hwdb.d/90-shift-remap.hwdb > /dev/null << 'EOF'
+    # Remap the ISO 102nd key (<>) next to left Shift to act as Left Shift
+    evdev:atkbd:dmi:*
+     KEYBOARD_KEY_56=leftshift
+    EOF
+
+> **Important:** The ` KEYBOARD_KEY_56=leftshift` line must start with a
+> **single space** — hwdb files require it.
+
+### 2. Rebuild the hardware database
+
+    sudo systemd-hwdb update
+    sudo udevadm trigger
+
+### 3. Reboot or log out and back in
+
+    reboot
+
+### 4. Verify
+
+Open any text editor and press the `<>` key. It should now act as **Shift**
+(e.g., hold it and type `a` → `A`).
+
+You can also confirm the mapping is loaded:
+
+    sudo udevadm info /dev/input/event0 | grep -i keyboard
+
+## Troubleshooting
+
+### The key still types `<` / `>`
+
+1. Check the rule file exists and the space before `KEYBOARD_KEY_56` is intact:
+
+       cat /etc/udev/hwdb.d/90-shift-remap.hwdb
+
+2. Confirm the key's kernel keycode is really **56**:
+
+       sudo dnf install evtest   # if not installed
+       sudo evtest
+
+   Select your AT keyboard device, press the `<>` key, and look for
+   **code 56 (102nd)**. If it shows a different code, replace `56` in the
+   rule file with that number.
+
+3. Re-run the update commands:
+
+       sudo systemd-hwdb update
+       sudo udevadm trigger
+
+### Alternative match line (if `evdev:atkbd:dmi:*` doesn't match)
+
+Some setups need a broader match. Replace the match line with:
+
+    evdev:input:b0011v0001p0001*
+
+## Reverting
+
+Delete the rule and refresh:
+
+    sudo rm /etc/udev/hwdb.d/90-shift-remap.hwdb
+    sudo systemd-hwdb update
+    sudo udevadm trigger
+
+Then reboot.
+
+## Variants
+
+To **disable** the key entirely instead (do nothing when pressed), change the
+mapping line to:
+
+    KEYBOARD_KEY_56=reserved
+
+To map it to **right Shift** instead:
+
+    KEYBOARD_KEY_56=rightshift
+
+## Other useful keycode values
+
+| Value | Action |
+|---|---|
+| `leftshift` | Left Shift |
+| `rightshift` | Right Shift |
+| `reserved` | Disable key |
+| `backslash` | `\` / `\|` |
+| `grave` | `` ` `` / `~` |
+
+---
+
+**Note:** I converted the fenced code blocks (```) to indented code blocks so the whole document can be copy-pasted cleanly without the fences conflicting. Markdown renderers treat both identically, so it will display the same in GitHub, VS Code preview, etc. If you'd rather keep the triple-backtick style inside the file, just paste the previous version without my surrounding explanation text.
