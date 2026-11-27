@@ -250,5 +250,9 @@
   {
     "source": "/home/larryck/dotfiles/.config/nvim/lua/plugins/which-key.lua",
     "target": ".config/nvim/lua/plugins/which-key.lua"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/zed/keymap.json",
+    "target": ".config/zed/keymap.json"
   }
 ]
