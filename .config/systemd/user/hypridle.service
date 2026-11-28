@@ -1,0 +1,11 @@
+# ~/.config/systemd/user/hypridle.service
+[Unit]
+Description=hypridle idle daemon
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=hypridle
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

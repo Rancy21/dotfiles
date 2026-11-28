@@ -270,5 +270,25 @@
   {
     "source": "/home/larryck/dotfiles/.config/doom/packages.el",
     "target": ".config/doom/packages.el"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/niri/noctalia.kdl",
+    "target": ".config/niri/noctalia.kdl"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/hypr/hypridle.conf",
+    "target": ".config/hypr/hypridle.conf"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/systemd/user/hypridle.service",
+    "target": ".config/systemd/user/hypridle.service"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/alacritty/alacritty.toml",
+    "target": ".config/alacritty/alacritty.toml"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.config/alacritty/themes/noctalia.toml",
+    "target": ".config/alacritty/themes/noctalia.toml"
   }
 ]

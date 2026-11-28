@@ -1,0 +1,13 @@
+[general]
+import = [
+    "~/.config/alacritty/themes/noctalia.toml"
+]
+
+[font]
+normal = {family = "Jetbrains Mono Nerd font", style="Regular"}
+bold = {family = "Jetbrains Mono Nerd font", style="Bold"}
+italic = {family = "Jetbrains Mono Nerd font", style="Italic"}
+size = 11.2
+
+[window]
+padding = { x = 14, y=14 }
