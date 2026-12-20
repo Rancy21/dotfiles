@@ -14,4 +14,7 @@ select = "underline"
 "A-w" = ":w"
 "A-q" = ":q"
 
+[editor.search]
+smart-case = true
+
 

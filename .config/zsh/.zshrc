@@ -44,7 +44,7 @@ export PATH="$PATH:$HOME/scripts"
 alias j!=jbang
 export PATH="$HOME/.jbang/bin:$PATH"
 
-export JAVA_HOME=/home/larryck/.sdkman/candidates/java/current/bin/java
+export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"

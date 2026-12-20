@@ -4,10 +4,10 @@ import = [
 ]
 
 [font]
-normal = {family = "Jetbrains Mono Nerd font", style="Regular"}
+normal = {family = "Jetbrains Mono Nerd font", style="Bold"}
 bold = {family = "Jetbrains Mono Nerd font", style="Bold"}
 italic = {family = "Jetbrains Mono Nerd font", style="Italic"}
-size = 11.2
+size = 11.5
 
 [window]
 padding = { x = 14, y=14 }

@@ -290,5 +290,9 @@
   {
     "source": "/home/larryck/dotfiles/.config/alacritty/themes/noctalia.toml",
     "target": ".config/alacritty/themes/noctalia.toml"
+  },
+  {
+    "source": "/home/larryck/dotfiles/.local/bin/batmode",
+    "target": ".local/bin/batmode"
   }
 ]
