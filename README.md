@@ -1,8 +1,9 @@
 # dotfiles
 
-Personal dotfiles repository with custom Java-based management script.
+Personal dotfiles repository managed by a custom Python tool that keeps
+configuration files in this repo and symlinks them into place.
 
-[![Java](https://img.shields.io/badge/Java-17+-blue.svg)](https://www.oracle.com/java/technologies/downloads/)
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)
 
 ## Table of Contents
 
@@ -13,71 +14,146 @@ Personal dotfiles repository with custom Java-based management script.
 - [Usage](#usage)
 - [Project Structure](#project-structure)
 - [How It Works](#how-it-works)
-- [License](#license)
 
 ## Overview
 
-This is my personal dotfiles repository managed by a custom Java-based tool. The `dots.java` script handles saving dotfiles to the repository and syncing them back to their original locations using symbolic links.
+This is my personal dotfiles repository. `scripts/dots.py` handles adding
+dotfiles to the repository, removing them again, and syncing symlinks from the
+manifest file. The repository is expected to live at `~/dotfiles`.
 
 ## Features
 
-- **Save dotfiles** — Move configuration files to the repository and create symlinks
-- **Sync from manifest** — Recreate all symlinks based on the manifest file
-- **No compilation required** — Uses JBang to run Java source directly
-- **JSON manifest** — Tracks all managed files with source and target paths
+- **Save dotfiles** — Move a file or folder into the repository and replace the
+  originals with symlinks
+- **Remove dotfiles** — Untrack a file, remove its symlink, and restore it to
+  its original location (or delete it with `--delete`)
+- **Sync from manifest** — Recreate all symlinks based on `manifest.json`
+- **Batched folder add/remove** — Pass a directory to add or remove every
+  tracked file under it
+- **Zero dependencies** — Uses only the Python standard library
+- **JSON manifest** — Tracks every managed file with its source and target path
 
 ## Prerequisites
 
-- [JBang](https://jbang.dev/) — Install via: `brew install jbang` (macOS), `sdk install jbang` (Linux), or download from [releases](https://github.com/jbangdev/jbang/releases)
-- **Java 17 or higher** — Required to run the script
+- **Python 3.9 or higher**
 
 ## Installation
 
 ```bash
-# Clone the repository
+# Clone the repository to ~/dotfiles (the tool expects this location)
 git clone https://github.com/yourusername/dotfiles.git ~/dotfiles
 
-# Ensure JBang is installed
-jbang --version
-
-# Ensure Java 17+ is available
-java -version
+# Verify Python is available
+python3 --version
 ```
 
 ## Usage
+
+The examples below assume you run the script from `~/dotfiles`.
 
 ### Save a dotfile
 
 Add a configuration file to the dotfiles repository:
 
 ```bash
-jbang run scripts/dots.java add ~/.bashrc
+python3 scripts/dots.py add ~/.bashrc
 ```
 
 This will:
 
 1. Move the file to `~/dotfiles/.bashrc`
-2. Create a symbolic link at `~/.bashrc` pointing to the repository
-3. Add an entry to `manifest.jsonc`
+2. Create a symbolic link at `~/.bashrc` pointing to the repository copy
+3. Add an entry to `manifest.json`
+
+To add every regular file in a directory:
+
+```bash
+python3 scripts/dots.py add ~/.config/waybar
+```
+
+### Remove a tracked file
+
+Stop tracking a file and restore it to its original location:
+
+```bash
+python3 scripts/dots.py remove ~/.bashrc
+```
+
+This will:
+
+1. Delete the symlink at the original location
+2. Move the real file back from the repository to the original location
+3. Remove the entry from `manifest.json`
+
+Pass `--delete` to delete the file from the repository instead of restoring it:
+
+```bash
+python3 scripts/dots.py remove --delete ~/.bashrc
+```
+
+`remove` (alias `rm`) accepts either the original path (e.g. `~/.bashrc`) or
+the repository path (e.g. `~/dotfiles/.bashrc`). Passing a directory removes
+every tracked file under it. It refuses to overwrite a non-symlink file at the
+target location.
 
 ### Sync from manifest
 
 Recreate all symlinks based on the manifest:
 
 ```bash
-jbang run scripts/dots.java sync
+python3 scripts/dots.py sync
 ```
 
-This reads `manifest.jsonc` and creates symlinks for all tracked files.
+This reads `manifest.json` and creates symlinks for all tracked files. Any
+existing non-symlink file at a target path is backed up with a `.bak` extension
+before the symlink is created.
 
 ### View help
 
 ```bash
-jbang run scripts/dots.java --help
+python3 scripts/dots.py --help
+python3 scripts/dots.py remove --help
 ```
+
+## Project Structure
+
+```text
+dotfiles/
+├── .config/          # Application configs (hypr, niri, nvim, zsh, ...)
+├── .local/           # Local binaries and shared data
+├── .pi/              # Agent config and skills
+├── scripts/
+│   └── dots.py       # Dotfiles manager (add / remove / sync)
+├── manifest.json     # Maps repository source paths to home target paths
+├── .bashrc           # Shell configuration
+├── .aliasrc          # Shell aliases
+└── .wezterm.lua      # WezTerm configuration
+```
+
+The older JBang/Java scripts (`scripts/dots.java`, `scripts/add.java`,
+`scripts/sync.java`) are kept for reference but are not part of the current
+workflow.
 
 ## How It Works
 
-1. **`add` command**: Takes a file path, moves it to the repository under `~/dotfiles/`, creates a symbolic link at the original location, and records the mapping in `manifest.jsonc`.
+`manifest.json` is a JSON array of `{ "source", "target" }` entries. `source`
+is the absolute path inside `~/dotfiles`; `target` is the path relative to the
+home directory:
 
-2. **`sync` command**: Reads the manifest and recreates all symbolic links, backing up any existing non-link files with a `.bak` extension.
+```json
+[
+  {
+    "source": "/home/user/dotfiles/.bashrc",
+    "target": ".bashrc"
+  }
+]
+```
+
+- **`add`**: Moves a file (or each file in a folder) into `~/dotfiles/`,
+  creates a symlink at the original location, and records the mapping in
+  `manifest.json`.
+- **`remove` / `rm`**: Removes the symlink, moves the repository file back to
+  its original location (or deletes it with `--delete`), and drops the manifest
+  entry.
+- **`sync`**: Reads the manifest and recreates all symlinks, backing up any
+  existing non-symlink files with a `.bak` extension.

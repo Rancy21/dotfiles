@@ -3,8 +3,9 @@
 dots - Script for maintaining a dotfiles repo.
 
 Subcommands:
-    add   Save a file or all files within a folder into the dotfiles repo and replace them with symlinks.
-    sync  Read the manifest file and (re)create symlinks for all tracked dotfiles.
+    add     Save a file or all files within a folder into the dotfiles repo and replace them with symlinks.
+    remove  Remove a file from the dotfiles repo, drop it from the manifest, and restore it to its original location.
+    sync    Read the manifest file and (re)create symlinks for all tracked dotfiles.
 
 This is a Python port of the original JBang/Java implementation. No third-party
 dependencies are required (json/argparse/pathlib are all in the standard library).
@@ -12,6 +13,7 @@ dependencies are required (json/argparse/pathlib are all in the standard library
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -127,6 +129,96 @@ def cmd_add(args) -> int:
     return 0 if add_single_file(input_path) else 1
 
 
+def cmd_remove(args) -> int:
+    raw_path = Path(os.path.abspath(os.path.expanduser(args.file)))
+    resolved_path = raw_path.resolve()
+
+    try:
+        entries = read_manifest()
+    except Exception as e:
+        print(str(e))
+        return 1
+
+    is_dir = raw_path.is_dir()
+
+    def matches(entry: dict) -> bool:
+        source_abs = Path(os.path.abspath(entry["source"]))
+        target_abs = Path(os.path.abspath(HOME_PATH / entry["target"]))
+
+        if is_dir:
+            return (
+                source_abs == raw_path
+                or source_abs.is_relative_to(raw_path)
+                or target_abs == raw_path
+                or target_abs.is_relative_to(raw_path)
+            )
+
+        return (
+            raw_path in (source_abs, target_abs)
+            or resolved_path in (source_abs, target_abs)
+        )
+
+    if not any(matches(entry) for entry in entries):
+        print(f"not tracked in manifest: {args.file}")
+        return 1
+
+    remaining = []
+    removed = 0
+    errors = 0
+
+    for entry in entries:
+        if not matches(entry):
+            remaining.append(entry)
+            continue
+
+        source_path = Path(entry["source"])
+        target_path = HOME_PATH / entry["target"]
+
+        try:
+            if target_path.is_symlink():
+                target_path.unlink()
+            elif target_path.exists() and not args.delete:
+                print(
+                    f"cannot remove {entry['target']}: "
+                    f"{target_path} exists and is not a symlink"
+                )
+                errors += 1
+                remaining.append(entry)
+                continue
+
+            if args.delete:
+                if source_path.exists():
+                    source_path.unlink()
+                print(f"removed {entry['target']} (deleted from dotfiles repo)")
+            elif source_path.exists():
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(source_path), str(target_path))
+                print(
+                    f"removed {entry['target']} from dotfiles repo, "
+                    f"restored {target_path}"
+                )
+            else:
+                print(
+                    f"removed {entry['target']} from manifest "
+                    "(source file already missing)"
+                )
+
+            removed += 1
+        except Exception as e:
+            print(str(e))
+            errors += 1
+            remaining.append(entry)
+
+    try:
+        write_manifest(remaining)
+    except Exception as e:
+        print(str(e))
+        return 1
+
+    print(f"Done: {removed} removed, {errors} failed")
+    return 1 if errors else 0
+
+
 def cmd_sync(args) -> int:
     try:
         entries = read_manifest()
@@ -179,6 +271,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_parser.add_argument("file", help="Path to a file or folder to save in the dotfiles repo")
     add_parser.set_defaults(func=cmd_add)
+
+    remove_parser = subparsers.add_parser(
+        "remove",
+        aliases=["rm"],
+        description="Remove a file from the dotfiles repo and manifest, restoring it to its original location",
+    )
+    remove_parser.add_argument(
+        "file",
+        help="Path to a tracked file (original or repo path) or folder to remove",
+    )
+    remove_parser.add_argument(
+        "--delete",
+        action="store_true",
+        help="Delete the file instead of restoring it to its original location",
+    )
+    remove_parser.set_defaults(func=cmd_remove)
 
     sync_parser = subparsers.add_parser(
         "sync", description="Reads the manifest file and creates symlinks"
