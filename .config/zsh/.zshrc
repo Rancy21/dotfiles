@@ -112,3 +112,5 @@ export PATH=/home/larryck/.kilo/bin:$PATH
 mkcd(){
   mkdir -p "$1" && cd "$1"
 }
+
+export PATH=$PATH:/home/larryck/.spicetify
